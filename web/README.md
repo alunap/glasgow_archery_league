@@ -96,6 +96,16 @@ Glasgow, `UWS Archery Club` → UWS, `Monklands AC` → Monklands,
 Run `npm test` in `web/` for synthetic workbook and mocked API tests, and
 `npm run build` to check the frontend. Neither command imports live results.
 
+### Publishing event details
+Syncing updates DuckDB, but the Quarto pages must be rendered and published
+separately. The December 2026 detail page loads scores and venue for
+13 December from the mirror; check that other event pages use the same loaders
+rather than placeholder tables. From the project root, run
+`Rscript --vanilla tests/test_dec26_page.R` to check the December page, then
+`quarto render Events/2026-7/dec26.qmd` to refresh its local HTML.
+`Rscript tests/test_2026_27_clubs.R` checks Giffnock, UWS and Ladies Compound
+sections on all six 2026–27 event pages, with and without scores.
+
 ## Pages
 - **Home** — DB health (per-table row counts) and a manual "Refresh DuckDB" button.
 - **Import** — the two-step import above.

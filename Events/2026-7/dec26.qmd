@@ -1,6 +1,6 @@
 ---
 title: "December 2026 Tournament"
-date: "TBC"
+date: "2026-12-13"
 execute: 
   echo: false
 editor: visual
@@ -18,10 +18,9 @@ source(here("functions", "utility_functions.R"))
 ```
 
 ```{r}
-# Date to be confirmed
 event_date <- ymd(20261213)
-scores <- tibble()
-current_venue <- tibble()
+scores <- load_archer_scores(event_date)
+current_venue <- venue(event_date)
 
 venue_name <- if (nrow(current_venue) > 0) current_venue$location else "Eastwood High School"
 town <- if (nrow(current_venue) > 0) current_venue$town else "Newton Mearns"
@@ -37,7 +36,7 @@ num_teams <- if (has_scores) n_distinct(scores$club) else 0
 
 *Date:* `{r} event_date`
 
-Scores have not yet been recorded for this event.
+`{r} if (has_scores) paste(str_to_title(as.english(num_teams)), "teams took part. The scores of the top four members of each team were summed.") else "Scores have not yet been recorded for this event."`
 
 # Team Results
 
@@ -51,6 +50,18 @@ if (has_scores) {
 ```
 
 # Individual Scores - by Bowstyle
+
+### Ladies Compound
+
+```{r}
+#| results: asis
+if (has_scores) {
+  lady_c <- score_table('Compound', 'Ladies', scores, badges = TRUE)
+  if (nrow(lady_c) > 0) knitr::kable(lady_c, col.names = c("Archer", "Club", "Score", "Hits", "Golds", "Badge"))
+} else {
+  cat("*No scores yet.*")
+}
+```
 
 ### Ladies Recurve
 
@@ -151,6 +162,18 @@ if (has_scores) {
 # Individual Scores - by Club
 
 ::: panel-tabset
+## Giffnock
+
+```{r}
+#| results: asis
+if (has_scores) {
+  giffnock <- club_scores("Giffnock", scores)
+  if (nrow(giffnock) > 0) knitr::kable(giffnock, col.names = c("Archer", "Style", "Score", "Hits", "Golds"))
+} else {
+  cat("*No scores yet.*")
+}
+```
+
 ## Glasgow
 
 ```{r}
@@ -218,6 +241,18 @@ if (has_scores) {
 if (has_scores) {
   orion <- club_scores("Orion's", scores)
   if (nrow(orion) > 0) knitr::kable(orion, col.names = c("Archer", "Style", "Score", "Hits", "Golds"))
+} else {
+  cat("*No scores yet.*")
+}
+```
+
+## UWS
+
+```{r}
+#| results: asis
+if (has_scores) {
+  uws <- club_scores("UWS", scores)
+  if (nrow(uws) > 0) knitr::kable(uws, col.names = c("Archer", "Style", "Score", "Hits", "Golds"))
 } else {
   cat("*No scores yet.*")
 }
