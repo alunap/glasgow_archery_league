@@ -94,11 +94,21 @@ knitr::kable(team_results(scores), col.names = c("Club", "Score", "Hits", "Golds
 
 [Detailed results](./coatbridge_mar22.qmd)
 
+## Handicaps
+
+Archers with at least three event scores are shown. Their handicap is the average of the handicaps for their three highest scores, rounded down.
+
+```{r}
+season_scores <- load_all_archer_scores() |>
+  filter(score > 0, between(event_date, as.Date("2024-10-01"), as.Date("2025-03-23")))
+handicap_thresholds <- read.delim(here("data", "handicaps.csv"), check.names = FALSE, strip.white = TRUE)
+knitr::kable(season_handicaps(season_scores, handicap_thresholds))
+```
+
 ## Progress charts
 
 ```{r}
-all_archers <- load_all_archer_scores()
-scores <- filter(all_archers, score > 0, between(event_date, as.Date('2024-10-01'), as.Date('2025-03-23')))
+scores <- season_scores
 ```
 
 As events take place the following charts will be updated.

@@ -31,7 +31,8 @@ load_archer_scores <- function(theDate) {
 
 load_all_archer_scores <- function() {
   conduck <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = here("data", "data.db"), read_only = TRUE)
-  stmnt <- "SELECT e.date_of_event AS event_date, s.score, s.hits, s.golds, a.archer, a.bowstyle, a.club, a.sex, v.location
+  stmnt <- "SELECT e.date_of_event AS event_date, s.score, s.hits, s.golds, a.archer, a.bowstyle, a.club, a.sex, v.location,
+                   a.id AS archer_id, e.id AS event_id
             FROM events e
                LEFT JOIN venues v ON e.venue_id = v.id
                INNER JOIN event_scores s ON e.id = s.event_id
@@ -41,6 +42,39 @@ load_all_archer_scores <- function() {
   scores <- dbFetch(query) |> as_tibble()
   DBI::dbDisconnect(conduck)
   return(scores)
+}
+
+#' Calculate each eligible archer's handicap for one season.
+#' @param scores Season scores with archer and event IDs, names, bow styles and scores.
+#' @param thresholds Handicap table with Portsmouth and WA 18m minimum scores.
+#' @return A surname-sorted table of archer names and handicaps.
+season_handicaps <- function(scores, thresholds) {
+  names(thresholds) <- trimws(names(thresholds))
+
+  scores |>
+    mutate(score = as.numeric(score)) |>
+    filter(!is.na(score), score > 0) |>
+    group_by(archer_id, event_id) |>
+    slice_max(score, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    group_by(archer_id) |>
+    filter(n() >= 3) |>
+    slice_max(score, n = 3, with_ties = FALSE) |>
+    ungroup() |>
+    mutate(handicap = purrr::map2_int(score, bowstyle, function(value, style) {
+      column <- if (tolower(trimws(style)) == "compound") "WA 18m" else "Portsmouth"
+      minimum <- thresholds[[column]]
+      eligible <- thresholds$Handicap[!is.na(minimum) & value >= minimum]
+      if (length(eligible) == 0L) {
+        stop("A qualifying score is below the available handicap thresholds.")
+      }
+      as.integer(min(eligible))
+    })) |>
+    group_by(archer_id) |>
+    summarise(Name = first(archer), Handicap = floor(mean(handicap)), .groups = "drop") |>
+    mutate(surname = stringr::str_extract(Name, stringr::regex("(?:\\b(?:ap|ab)\\s+)?\\S+$", ignore_case = TRUE))) |>
+    arrange(tolower(surname), tolower(Name), archer_id) |>
+    select(Name, Handicap)
 }
 
 venue <- function(theDate) {

@@ -124,6 +124,17 @@ if (nrow(scores) > 0) {
 
 [Detailed results](mar26.qmd)
 
+## Handicaps
+
+Archers with at least three event scores are shown. Their handicap is the average of the handicaps for their three highest scores, rounded down.
+
+```{r}
+season_scores <- load_all_archer_scores() |>
+  filter(score > 0, between(event_date, as.Date("2025-10-01"), as.Date("2026-03-30")))
+handicap_thresholds <- read.delim(here("data", "handicaps.csv"), check.names = FALSE, strip.white = TRUE)
+knitr::kable(season_handicaps(season_scores, handicap_thresholds))
+```
+
 ## Progress charts
 
 ### How do clubs compare in the range of scores?
